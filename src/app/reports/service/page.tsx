@@ -6,7 +6,7 @@ import PrintButton from '@/components/PrintButton'
 
 type ServiceRow = {
   id: string; equipment_id: string | null; equipment_name: string; date: string
-  work_performed: string; tech: string | null; cost: number | null; parts_used: string | null; notes: string | null
+  work_performed: string; tech: string | null; vendor: string | null; cost: number | null; parts_used: string | null; notes: string | null
 }
 
 export default async function ServiceHistoryReport({
@@ -65,7 +65,7 @@ export default async function ServiceHistoryReport({
                 <th className="py-1.5 pr-2 w-[12%]">Date</th>
                 <th className="py-1.5 pr-2 w-[18%]">Equipment</th>
                 <th className="py-1.5 pr-2 w-[40%]">Work performed</th>
-                <th className="py-1.5 pr-2 w-[14%]">Tech</th>
+                <th className="py-1.5 pr-2 w-[14%]">Vendor / Tech</th>
                 <th className="py-1.5 pr-2 w-[16%] text-right">Cost</th>
               </tr>
             </thead>
@@ -79,7 +79,7 @@ export default async function ServiceHistoryReport({
                     {r.parts_used && <div className="text-[10px] text-[#78716c]">Parts: {r.parts_used}</div>}
                     {r.notes && <div className="text-[10px] text-[#78716c]">{r.notes}</div>}
                   </td>
-                  <td className="py-1.5 pr-2">{r.tech ?? '—'}</td>
+                  <td className="py-1.5 pr-2">{r.vendor || r.tech ? <>{r.vendor && <div>{r.vendor}</div>}{r.tech && <div className="text-[10px] text-[#78716c]">{r.tech}</div>}</> : '—'}</td>
                   <td className="py-1.5 pr-2 text-right">{r.cost == null ? '—' : `$${r.cost.toLocaleString('en-US')}`}</td>
                 </tr>
               ))}

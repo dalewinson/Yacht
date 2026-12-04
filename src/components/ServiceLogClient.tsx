@@ -95,7 +95,7 @@ export default function ServiceLogClient({
               <th className="text-left font-medium text-[var(--color-text-secondary)] text-[11px] px-4 pb-[7px] pt-3 border-b border-[var(--color-border-tertiary)] w-[22%] sm:w-[13%]">Date</th>
               <th className="hidden sm:table-cell text-left font-medium text-[var(--color-text-secondary)] text-[11px] px-2 pb-[7px] pt-3 border-b border-[var(--color-border-tertiary)] w-[20%]">Equipment</th>
               <th className="text-left font-medium text-[var(--color-text-secondary)] text-[11px] px-2 pb-[7px] pt-3 border-b border-[var(--color-border-tertiary)] w-[58%] sm:w-[34%]">Work performed</th>
-              <th className="hidden sm:table-cell text-left font-medium text-[var(--color-text-secondary)] text-[11px] px-2 pb-[7px] pt-3 border-b border-[var(--color-border-tertiary)] w-[13%]">Tech</th>
+              <th className="hidden sm:table-cell text-left font-medium text-[var(--color-text-secondary)] text-[11px] px-2 pb-[7px] pt-3 border-b border-[var(--color-border-tertiary)] w-[13%]">Vendor / Tech</th>
               <th className="hidden sm:table-cell text-left font-medium text-[var(--color-text-secondary)] text-[11px] px-2 pb-[7px] pt-3 border-b border-[var(--color-border-tertiary)] w-[12%]">Cost</th>
               <th className="w-[20%] sm:w-[8%] border-b border-[var(--color-border-tertiary)]"></th>
             </tr>
@@ -119,7 +119,7 @@ export default function ServiceLogClient({
                   )}
                   {e.parts_used && <span className="block text-[10px] text-[var(--color-text-tertiary)] mt-0.5">Parts: {e.parts_used}</span>}
                 </td>
-                <td className="hidden sm:table-cell px-2 py-2 border-b border-[var(--color-border-tertiary)] text-[var(--color-text-secondary)]">{e.tech ?? '—'}</td>
+                <td className="hidden sm:table-cell px-2 py-2 border-b border-[var(--color-border-tertiary)] text-[var(--color-text-secondary)]">{e.vendor || e.tech ? <>{e.vendor && <span className="block text-[var(--color-text-primary)]">{e.vendor}</span>}{e.tech && <span className="block">{e.tech}</span>}</> : '—'}</td>
                 <td className="hidden sm:table-cell px-2 py-2 border-b border-[var(--color-border-tertiary)] text-[var(--color-text-secondary)]">{fmtCost(e.cost)}</td>
                 <td className="px-2 py-2 border-b border-[var(--color-border-tertiary)] text-right whitespace-nowrap">
                   <button onClick={() => setEditing(e)} className="text-[var(--color-text-tertiary)] hover:text-[#185FA5] mr-2" title="Edit">
@@ -166,6 +166,7 @@ function LogServiceModal({
   const [otherName, setOtherName]     = useState(entry && !entry.equipment_id ? entry.equipment_name : '')
   const [date, setDate]               = useState(entry?.date ?? today)
   const [work, setWork]               = useState(entry?.work_performed ?? '')
+  const [vendor, setVendor]           = useState(entry?.vendor ?? '')
   const [tech, setTech]               = useState(entry?.tech ?? '')
   const [cost, setCost]               = useState(entry?.cost?.toString() ?? '')
   const [parts, setParts]             = useState(entry?.parts_used ?? '')
@@ -227,6 +228,7 @@ function LogServiceModal({
       equipment_name: equipmentName,
       date,
       work_performed: work.trim(),
+      vendor: vendor.trim() || null,
       tech: tech.trim() || null,
       cost: cost ? Number(cost) : null,
       parts_used: parts.trim() || null,
@@ -370,7 +372,8 @@ function LogServiceModal({
             <textarea value={work} onChange={e => setWork(e.target.value)} rows={2} placeholder="e.g. Changed engine oil & filter" className={`${cls} resize-y`} />
           )}
 
-          <div className="grid grid-cols-2 gap-[10px]">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-[10px]">
+            {field('Vendor', <input type="text" value={vendor} onChange={e => setVendor(e.target.value)} placeholder="Company" className={cls} />)}
             {field('Tech', <input type="text" value={tech} onChange={e => setTech(e.target.value)} className={cls} />)}
             {field('Cost ($)', <input type="number" min="0" step="0.01" value={cost} onChange={e => setCost(e.target.value)} className={cls} />)}
           </div>

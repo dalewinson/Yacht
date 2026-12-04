@@ -534,7 +534,7 @@ function EquipmentEditModal({ equipment: e, tasks: initialTasks, onClose, onSave
                     <div key={r.id} className="bg-[var(--color-background-secondary)] rounded p-2 text-[11px]">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium text-[var(--color-text-primary)]">{fmtDate(r.date)}</span>
-                        <span className="text-[var(--color-text-secondary)]">{r.cost == null ? '' : `$${r.cost.toLocaleString('en-US')}`}{r.tech ? ` · ${r.tech}` : ''}</span>
+                        <span className="text-[var(--color-text-secondary)]">{r.cost == null ? '' : `$${r.cost.toLocaleString('en-US')}`}{r.vendor ? ` · ${r.vendor}` : ''}{r.tech ? ` · ${r.tech}` : ''}</span>
                       </div>
                       <div className="text-[var(--color-text-primary)] mt-0.5">
                         {r.work_performed}
