@@ -68,9 +68,9 @@ export interface Database {
         Update: { name?: string; category?: string; equipment_name?: string | null; part_number?: string | null; location?: string | null; qty_on_hand?: number; reorder_at?: number; supplier?: string | null; unit_cost?: number | null }
       }
       crew: {
-        Row: { id: string; vessel_id: string; name: string; role: string; phone: string | null; email: string | null; specialty: string | null; notes: string | null; avatar_color: string; avatar_bg: string; created_at: string }
-        Insert: { id?: string; vessel_id: string; name: string; role?: string; phone?: string | null; email?: string | null; specialty?: string | null; notes?: string | null; avatar_color?: string; avatar_bg?: string }
-        Update: { name?: string; role?: string; phone?: string | null; email?: string | null; specialty?: string | null; notes?: string | null }
+        Row: { id: string; vessel_id: string; name: string; role: string; phone: string | null; email: string | null; company: string | null; specialty: string | null; notes: string | null; avatar_color: string; avatar_bg: string; created_at: string }
+        Insert: { id?: string; vessel_id: string; name: string; role?: string; phone?: string | null; email?: string | null; company?: string | null; specialty?: string | null; notes?: string | null; avatar_color?: string; avatar_bg?: string }
+        Update: { name?: string; role?: string; phone?: string | null; email?: string | null; company?: string | null; specialty?: string | null; notes?: string | null }
       }
       categories: {
         Row: { id: string; kind: 'equipment' | 'contact' | 'area'; name: string; sort_order: number; created_at: string }

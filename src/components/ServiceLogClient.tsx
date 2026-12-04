@@ -10,16 +10,21 @@ import type { Database } from '@/types/database'
 type Equipment = Database['public']['Tables']['equipment']['Row']
 type ServiceLog = Database['public']['Tables']['service_log']['Row'] & { service_log_attachments?: ServiceAttachment[] }
 type Task = Database['public']['Tables']['service_tasks']['Row']
+type ContactLite = { id: string; name: string; company: string | null }
+
+const norm = (s: string | null | undefined) => (s ?? '').trim().toLowerCase()
 
 export default function ServiceLogClient({
   entries: initial,
   equipment,
   tasks,
+  contacts = [],
   vesselId,
 }: {
   entries: ServiceLog[]
   equipment: Equipment[]
   tasks: Task[]
+  contacts?: ContactLite[]
   vesselId: string | null
 }) {
   const [entries, setEntries] = useState<ServiceLog[]>(initial)
@@ -140,6 +145,8 @@ export default function ServiceLogClient({
           vesselId={vesselId}
           equipment={equipment}
           tasksByEq={tasksByEq}
+          contacts={contacts}
+          pastVendors={entries.map(x => x.vendor)}
           entry={editing}
           presetEquipmentId={editing ? '' : newPresetEq}
           onClose={() => { setShowNew(false); setEditing(null); setNewPresetEq('') }}
@@ -151,11 +158,13 @@ export default function ServiceLogClient({
 }
 
 function LogServiceModal({
-  vesselId, equipment, tasksByEq, entry, presetEquipmentId, onClose, onSaved,
+  vesselId, equipment, tasksByEq, contacts, pastVendors, entry, presetEquipmentId, onClose, onSaved,
 }: {
   vesselId: string
   equipment: Equipment[]
   tasksByEq: Record<string, Task[]>
+  contacts: ContactLite[]
+  pastVendors: (string | null)[]
   entry: ServiceLog | null
   presetEquipmentId?: string
   onClose: () => void
@@ -197,6 +206,29 @@ function LogServiceModal({
     if (!confirm('Remove this attachment?')) return
     await deleteServiceMedia(a)
     setAttachments(prev => prev.filter(x => x.id !== a.id))
+  }
+
+  // Vendor suggestions: companies from this boat's contacts, plus vendors used
+  // on earlier entries. Tech suggestions narrow to the chosen vendor's people.
+  const vendorOptions = (() => {
+    const seen = new Map<string, string>()
+    for (const v of [...contacts.map(c => c.company), ...pastVendors]) {
+      const t = (v ?? '').trim()
+      if (t && !seen.has(norm(t))) seen.set(norm(t), t)
+    }
+    return [...seen.values()].sort((a, b) => a.localeCompare(b))
+  })()
+  const vendorKey = norm(vendor)
+  const techOptions = vendorKey && contacts.some(c => norm(c.company) === vendorKey)
+    ? contacts.filter(c => norm(c.company) === vendorKey)
+    : contacts
+  function pickTech(value: string) {
+    setTech(value)
+    // Picking a known person with no vendor set fills in their company.
+    if (!vendor.trim()) {
+      const c = contacts.find(x => norm(x.name) === norm(value))
+      if (c?.company) setVendor(c.company)
+    }
   }
 
   const selected = equipment.find(e => e.id === equipmentId) ?? null
@@ -372,9 +404,11 @@ function LogServiceModal({
             <textarea value={work} onChange={e => setWork(e.target.value)} rows={2} placeholder="e.g. Changed engine oil & filter" className={`${cls} resize-y`} />
           )}
 
+          <datalist id="svc-vendor-options">{vendorOptions.map(v => <option key={v} value={v} />)}</datalist>
+          <datalist id="svc-tech-options">{techOptions.map(c => <option key={c.id} value={c.name}>{c.company ?? ''}</option>)}</datalist>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-[10px]">
-            {field('Vendor', <input type="text" value={vendor} onChange={e => setVendor(e.target.value)} placeholder="Company" className={cls} />)}
-            {field('Tech', <input type="text" value={tech} onChange={e => setTech(e.target.value)} className={cls} />)}
+            {field('Vendor', <input type="text" list="svc-vendor-options" autoComplete="off" value={vendor} onChange={e => setVendor(e.target.value)} placeholder="Company" className={cls} />)}
+            {field('Tech', <input type="text" list="svc-tech-options" autoComplete="off" value={tech} onChange={e => pickTech(e.target.value)} className={cls} />)}
             {field('Cost ($)', <input type="number" min="0" step="0.01" value={cost} onChange={e => setCost(e.target.value)} className={cls} />)}
           </div>
 

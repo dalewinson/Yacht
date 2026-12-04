@@ -52,7 +52,7 @@ export default function ContactsClient({
     const q = search.toLowerCase()
     return (
       (roleFilter === 'all' || c.role === roleFilter) &&
-      (!q || c.name.toLowerCase().includes(q) || (c.specialty ?? '').toLowerCase().includes(q) || (c.email ?? '').toLowerCase().includes(q))
+      (!q || c.name.toLowerCase().includes(q) || (c.company ?? '').toLowerCase().includes(q) || (c.specialty ?? '').toLowerCase().includes(q) || (c.email ?? '').toLowerCase().includes(q))
     )
   })
 
@@ -106,6 +106,7 @@ export default function ContactsClient({
                       </button>
                     </div>
                     <span className="inline-block mt-0.5 text-[10px] font-medium px-1.5 py-0.5 rounded" style={{ background: style.bg, color: style.color }}>{c.role}</span>
+                    {c.company && <div className="text-[11px] text-[var(--color-text-primary)] mt-1">{c.company}</div>}
                     {c.specialty && <div className="text-[11px] text-[var(--color-text-secondary)] mt-1">{c.specialty}</div>}
                   </div>
                 </div>
@@ -155,6 +156,7 @@ function ContactModal({
   const [role, setRole]           = useState<string>(contact?.role ?? ROLES[0] ?? 'Vendor')
   const [phone, setPhone]         = useState(contact?.phone ?? '')
   const [email, setEmail]         = useState(contact?.email ?? '')
+  const [company, setCompany]     = useState(contact?.company ?? '')
   const [specialty, setSpecialty] = useState(contact?.specialty ?? '')
   const [notes, setNotes]         = useState(contact?.notes ?? '')
   const [saving, setSaving]       = useState(false)
@@ -169,6 +171,7 @@ function ContactModal({
     const payload = {
       name: name.trim(), role,
       phone: phone.trim() || null, email: email.trim() || null,
+      company: company.trim() || null,
       specialty: specialty.trim() || null, notes: notes.trim() || null,
       avatar_color: style.color, avatar_bg: style.bg,
     }
@@ -217,7 +220,10 @@ function ContactModal({
             {field('Phone', <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+1…" className={cls} />)}
             {field('Email', <input type="email" value={email} onChange={e => setEmail(e.target.value)} className={cls} />)}
           </div>
-          {field('Specialty / company', <input type="text" value={specialty} onChange={e => setSpecialty(e.target.value)} placeholder="e.g. Volvo Penta dealer" className={cls} />)}
+          <div className="grid grid-cols-2 gap-[10px]">
+            {field('Company', <input type="text" value={company} onChange={e => setCompany(e.target.value)} placeholder="e.g. Bradford Marine" className={cls} />)}
+            {field('Specialty', <input type="text" value={specialty} onChange={e => setSpecialty(e.target.value)} placeholder="e.g. Volvo Penta dealer" className={cls} />)}
+          </div>
           {field('Notes', <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className={`${cls} resize-y`} />)}
 
           {error && <p className="text-[12px] text-[#A32D2D]">{error}</p>}
